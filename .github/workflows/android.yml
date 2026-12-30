@@ -1,0 +1,42 @@
+
+name: Build JewelMatch Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip JewelMatch project
+        run: |
+          unzip -o JewelMatch-Fresh-Project.zip -d project
+          ls -la project
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Prepare Android project
+        working-directory: project
+        run: |
+          flutter create . --platforms android --org com.jewelmatch
+          flutter pub get
+
+      - name: Build APK
+        working-directory: project
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JewelMatch-Fresh-APK
+          path: project/build/app/outputs/flutter-apk/app-release.apk
