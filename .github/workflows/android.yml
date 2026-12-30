@@ -4,39 +4,42 @@ name: Build JewelMatch Android APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip JewelMatch project
+      - name: Verify and extract JewelMatch source
         run: |
-          unzip -o JewelMatch-Fresh-Project.zip -d project
-          ls -la project
+          test -f JewelMatch-GIVA-Style-Source.zip
+          unzip -o JewelMatch-GIVA-Style-Source.zip -d source
+          test -f source/JewelMatch-GIVA-Style/pubspec.yaml
+          test -f source/JewelMatch-GIVA-Style/lib/main.dart
+          echo "JewelMatch source verified"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
 
-      - name: Prepare Android project
-        working-directory: project
-        run: |
-          flutter create . --platforms android --org com.jewelmatch
-          flutter pub get
+      - name: Generate Android platform files
+        working-directory: source/JewelMatch-GIVA-Style
+        run: flutter create . --platforms android --org com.jewelmatch
 
-      - name: Build APK
-        working-directory: project
-        run: flutter build apk --release
+      - name: Install dependencies
+        working-directory: source/JewelMatch-GIVA-Style
+        run: flutter pub get
 
-      - name: Upload APK
+      - name: Build release APK
+        working-directory: source/JewelMatch-GIVA-Style
+        run: flutter build apk --release --dart-define=API_URL=https://cosmic-fudge-b33bcb.netlify.app/.netlify/functions/analyze-outfit
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: JewelMatch-Fresh-APK
-          path: project/build/app/outputs/flutter-apk/app-release.apk
+          name: JewelMatch-GIVA-Style-APK
+          path: source/JewelMatch-GIVA-Style/build/app/outputs/flutter-apk/app-release.apk
