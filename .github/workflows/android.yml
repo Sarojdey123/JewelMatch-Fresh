@@ -29,7 +29,12 @@ jobs:
       - name: Generate Android platform files
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter create . --platforms android --org com.jewelmatch
-
+      - name: Ensure Android Internet permission
+        working-directory: source/JewelMatch-GIVA-Style
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          grep -q 'android.permission.INTERNET' "$MANIFEST" || sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
+          grep -n 'android.permission.INTERNET' "$MANIFEST"
       - name: Install dependencies
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter pub get
