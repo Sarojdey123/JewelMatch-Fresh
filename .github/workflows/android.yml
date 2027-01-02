@@ -13,29 +13,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify and extract JewelMatch source
-        run: |
-          test -f JewelMatch-GIVA-Style-Source.zip
-          unzip -o JewelMatch-GIVA-Style-Source.zip -d source
-          test -f source/JewelMatch-GIVA-Style/pubspec.yaml
-          test -f source/JewelMatch-GIVA-Style/lib/main.dart
-          echo "JewelMatch source verified"
-
-      - name: Set up Flutter
+      - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
 
+      - name: Extract the NEW Photo + Cart source
+        run: |
+          test -f JewelMatch-Photo-Cart-Update-Source.zip
+          mkdir -p source
+          unzip -o JewelMatch-Photo-Cart-Update-Source.zip -d source
+          test -f source/JewelMatch-GIVA-Style/lib/main.dart
+          grep -n "Add to Cart" source/JewelMatch-GIVA-Style/lib/main.dart
+
       - name: Generate Android platform files
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter create . --platforms android --org com.jewelmatch
+
       - name: Ensure Android Internet permission
         working-directory: source/JewelMatch-GIVA-Style
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           grep -q 'android.permission.INTERNET' "$MANIFEST" || sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
-          grep -n 'android.permission.INTERNET' "$MANIFEST"
-      - name: Install dependencies
+
+      - name: Install packages
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter pub get
 
@@ -43,8 +44,8 @@ jobs:
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter build apk --release --dart-define=API_URL=https://cosmic-fudge-b33bcb.netlify.app/.netlify/functions/analyze-outfit
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JewelMatch-GIVA-Style-APK
+          name: JewelMatch-Photo-Cart-APK
           path: source/JewelMatch-GIVA-Style/build/app/outputs/flutter-apk/app-release.apk
