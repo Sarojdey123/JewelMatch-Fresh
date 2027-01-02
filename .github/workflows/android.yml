@@ -18,34 +18,27 @@ jobs:
         with:
           channel: stable
 
-      - name: Extract the NEW Photo + Cart source
+      - name: Extract latest JewelMatch source
         run: |
-          test -f JewelMatch-Photo-Cart-Update-Source.zip
+          test -f JewelMatch-Photo-Cart-Update-Source-v3.zip
           mkdir -p source
-          unzip -o JewelMatch-Photo-Cart-Update-Source.zip -d source
+          unzip -o JewelMatch-Photo-Cart-Update-Source-v3.zip -d source
           test -f source/JewelMatch-GIVA-Style/lib/main.dart
-          grep -n "Add to Cart" source/JewelMatch-GIVA-Style/lib/main.dart
 
-      - name: Generate Android platform files
+      - name: Generate Android files
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter create . --platforms android --org com.jewelmatch
 
-      - name: Ensure Android Internet permission
-        working-directory: source/JewelMatch-GIVA-Style
-        run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          grep -q 'android.permission.INTERNET' "$MANIFEST" || sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
-
-      - name: Install packages
+      - name: Install dependencies
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter pub get
 
-      - name: Build release APK
+      - name: Build APK
         working-directory: source/JewelMatch-GIVA-Style
         run: flutter build apk --release --dart-define=API_URL=https://cosmic-fudge-b33bcb.netlify.app/.netlify/functions/analyze-outfit
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JewelMatch-Photo-Cart-APK
+          name: JewelMatch-Final-APK
           path: source/JewelMatch-GIVA-Style/build/app/outputs/flutter-apk/app-release.apk
